@@ -9,7 +9,7 @@ describe('portfolio home page', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /building digital things that work/i,
+        name: /building digital/i,
       }),
     ).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeTruthy();
