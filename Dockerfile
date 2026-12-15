@@ -11,7 +11,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-COPY --from=builder /app ./
+COPY --from=builder --chown=node:node /app ./
 
 EXPOSE 3000
+USER node
 CMD ["npm", "run", "start"]
