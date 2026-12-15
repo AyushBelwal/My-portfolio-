@@ -94,6 +94,9 @@ pipeline {
         }
 
         stage('Deploy with Docker Compose and Nginx') {
+            environment {
+                NGINX_PORT = '8082'
+            }
             steps {
                 sh 'docker compose up -d --remove-orphans'
                 sh 'docker compose ps'
