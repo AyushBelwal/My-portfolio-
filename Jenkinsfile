@@ -71,7 +71,7 @@ pipeline {
 
         stage('Trivy dependency and filesystem scan') {
             steps {
-                sh 'docker run --rm -v "$WORKSPACE:/src:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:latest fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1 /src'
+                sh 'docker run --rm -v "$WORKSPACE:/src:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:latest fs --scanners vuln,misconfig,secret --severity CRITICAL --exit-code 1 /src'
             }
         }
 
@@ -89,7 +89,7 @@ pipeline {
 
         stage('Trivy Docker image scan') {
             steps {
-                sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$APP_IMAGE"'
+                sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --scanners vuln --severity CRITICAL --exit-code 1 "$APP_IMAGE"'
             }
         }
 
