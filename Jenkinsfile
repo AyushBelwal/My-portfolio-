@@ -9,6 +9,7 @@ pipeline {
 
     environment {
         APP_IMAGE = 'portfolio-app:local'
+        DOCKERHUB_REPO = 'ayushdev277/portfolioapp'
         NODE_IMAGE = 'node:22-bookworm-slim'
         SONAR_SERVER = 'SonarQube'
         SONAR_SCANNER = 'SonarScanner'
@@ -90,6 +91,22 @@ pipeline {
         stage('Trivy Docker image scan') {
             steps {
                 sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --scanners vuln --severity CRITICAL --exit-code 1 "$APP_IMAGE"'
+            }
+        }
+
+        stage('Push image to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN')]) {
+                    sh '''
+                        set +x
+                        DOCKER_CONFIG="$(mktemp -d)"
+                        export DOCKER_CONFIG
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+                        printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USER" --password-stdin
+                        docker tag "$APP_IMAGE" "$DOCKERHUB_REPO:build-$BUILD_NUMBER"
+                        docker push "$DOCKERHUB_REPO:build-$BUILD_NUMBER"
+                    '''
+                }
             }
         }
 
