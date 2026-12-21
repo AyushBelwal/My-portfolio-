@@ -13,6 +13,7 @@ pipeline {
         NODE_IMAGE = 'node:22-bookworm-slim'
         SONAR_SERVER = 'SonarQube'
         SONAR_SCANNER = 'SonarScanner'
+        EC2_HOST = '15.252.238.196'
     }
 
     stages {
@@ -110,13 +111,25 @@ pipeline {
             }
         }
 
-        stage('Deploy with Docker Compose and Nginx') {
-            environment {
-                NGINX_PORT = '8082'
-            }
+        stage('Approve EC2 deployment') {
             steps {
-                sh 'docker compose up -d --remove-orphans'
-                sh 'docker compose ps'
+                timeout(time: 30, unit: 'MINUTES') {
+                    input message: "Deploy image ${DOCKERHUB_REPO}:build-${BUILD_NUMBER} to EC2 (${EC2_HOST})?", ok: 'Deploy to EC2'
+                }
+            }
+        }
+
+        stage('Deploy approved image to EC2') {
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'ec2-deploy-key', keyFileVariable: 'EC2_KEY', usernameVariable: 'EC2_USER')]) {
+                    sh '''
+                        set -eu
+                        ssh -i "$EC2_KEY" -o StrictHostKeyChecking=accept-new "$EC2_USER@$EC2_HOST" \
+                          "sudo env IMAGE_TAG=build-$BUILD_NUMBER docker compose -f /home/ubuntu/My-portfolio-/compose.ec2.yaml pull && \
+                           sudo env IMAGE_TAG=build-$BUILD_NUMBER docker compose -f /home/ubuntu/My-portfolio-/compose.ec2.yaml up -d && \
+                           sudo env IMAGE_TAG=build-$BUILD_NUMBER docker compose -f /home/ubuntu/My-portfolio-/compose.ec2.yaml ps"
+                    '''
+                }
             }
         }
     }
