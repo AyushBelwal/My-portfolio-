@@ -13,7 +13,7 @@ pipeline {
         NODE_IMAGE = 'node:22-bookworm-slim'
         SONAR_SERVER = 'SonarQube'
         SONAR_SCANNER = 'SonarScanner'
-        EC2_HOST = '15.252.238.196'
+        EC2_HOST = '172.31.14.45'
     }
 
     stages {
